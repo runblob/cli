@@ -4,13 +4,14 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, statSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
-const BIN = new URL("../bin/runblob.mjs", import.meta.url).pathname;
+const BIN = fileURLToPath(new URL("../bin/runblob.mjs", import.meta.url));
 const KEY = "sk-" + "a".repeat(64);
 let HOME;
 
 function run(args, env = {}) {
-  return execFileSync("node", [BIN, ...args], {
+  return execFileSync(process.execPath, [BIN, ...args], {
     env: { ...process.env, RUNBLOB_TEST_HOME: HOME, RUNBLOB_TEST_PLATFORM: "darwin", RUNBLOB_API_KEY: "", ...env },
     encoding: "utf8",
   });
@@ -29,7 +30,7 @@ beforeEach(() => {
   mkdirSync(p(".codex"));
   writeFileSync(p(".codex", "config.toml"), 'model = "gpt-5"\n\n[mcp_servers.other]\nurl = "https://other.example"\n');
   mkdirSync(join(vscode(), ".."), { recursive: true });
-  writeFileSync(vscode(), '{\n  // my servers\n  "servers": { "other": { "type": "http", "url": "https://o.example" }, },\n}\n');
+  writeFileSync(vscode(), '{\n    "servers": { "other": { "type": "http", "url": "https://o.example" } }\n}\n');
   mkdirSync(join(desktop(), ".."), { recursive: true });
   writeFileSync(desktop(), JSON.stringify({ mcpServers: { fs: { command: "npx", args: ["fs"] } }, globalShortcut: "x" }));
   mkdirSync(p(".gemini"));
@@ -49,6 +50,7 @@ test("install with sign-in writes every detected agent and keeps other servers",
   const vs = json(vscode()).servers;
   assert.deepEqual(vs.runblob, { type: "http", url: "https://mcp.runblob.io" });
   assert.equal(vs.other.url, "https://o.example");
+  assert.match(readFileSync(vscode(), "utf8"), /\n {4}"servers"/, "keeps the file's 4-space indentation");
 
   const d = json(desktop());
   assert.equal(d.globalShortcut, "x");
@@ -78,7 +80,7 @@ test("--key uses the saved key everywhere, including Windsurf; files become 0600
   run(["mcp", "install", "--key"]); // twice: still one entry
   const c = json(p(".cursor", "mcp.json")).mcpServers;
   assert.deepEqual(c.runblob, { url: "https://mcp.runblob.io", headers: { Authorization: `Bearer ${KEY}` } });
-  assert.equal(statSync(p(".cursor", "mcp.json")).mode & 0o777, 0o600);
+  if (process.platform !== "win32") assert.equal(statSync(p(".cursor", "mcp.json")).mode & 0o777, 0o600);
   assert.deepEqual(json(p(".codeium", "windsurf", "mcp_config.json")).mcpServers.runblob,
     { serverUrl: "https://mcp.runblob.io", headers: { Authorization: `Bearer ${KEY}` } });
   const toml = readFileSync(p(".codex", "config.toml"), "utf8");
@@ -93,14 +95,14 @@ test("--key uses the saved key everywhere, including Windsurf; files become 0600
 
 test("status and uninstall leave other servers alone", () => {
   run(["mcp", "install"]);
-  assert.match(run(["mcp", "status"]), /Cursor\s+installed/);
+  assert.match(run(["mcp", "status"]), /Cursor\s+● connected/);
   run(["mcp", "uninstall"]);
   assert.deepEqual(json(p(".cursor", "mcp.json")).mcpServers, { other: { url: "https://other.example/mcp" } });
   assert.deepEqual(Object.keys(json(vscode()).servers), ["other"]);
   const toml = readFileSync(p(".codex", "config.toml"), "utf8");
   assert.ok(!toml.includes("mcp_servers.runblob"));
   assert.match(toml, /\[mcp_servers\.other\]/);
-  assert.match(run(["mcp", "status"]), /Cursor\s+absent/);
+  assert.match(run(["mcp", "status"]), /Cursor\s+○ not connected/);
 });
 
 test("--agents limits the install", () => {
@@ -113,4 +115,21 @@ test("--agents limits the install", () => {
 test("nothing detected → a clear error", () => {
   HOME = mkdtempSync(join(tmpdir(), "runblob-empty-"));
   assert.throws(() => run(["mcp", "install"]), /No supported agents found/);
+});
+
+
+test("a config with comments is never rewritten: the user gets the snippet instead", () => {
+  const text = '{\n  // my servers\n  "servers": { "other": { "type": "http", "url": "https://o.example" }, },\n}\n';
+  writeFileSync(vscode(), text);
+  const outText = run(["mcp", "install", "--agents", "vscode"]);
+  assert.match(outText, /VS Code\s+by hand/);
+  assert.match(outText, /"runblob"/);
+  assert.equal(readFileSync(vscode(), "utf8"), text, "file untouched");
+});
+
+test("a broken config is left alone", () => {
+  writeFileSync(p(".cursor", "mcp.json"), "{ not json");
+  const outText = run(["mcp", "install", "--agents", "cursor"]);
+  assert.match(outText, /Cursor\s+failed/);
+  assert.equal(readFileSync(p(".cursor", "mcp.json"), "utf8"), "{ not json");
 });
