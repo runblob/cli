@@ -1,0 +1,15 @@
+{
+  "name": "runblob",
+  "version": "0.1.0",
+  "description": "runblob CLI: generate images and video (Nano Banana, ChatGPT Image, Kling) and connect the runblob MCP server to Claude Code, Cursor, VS Code, Codex, Gemini CLI and more.",
+  "type": "module",
+  "bin": { "runblob": "bin/runblob.mjs" },
+  "files": ["bin", "lib", "README.md", "LICENSE"],
+  "engines": { "node": ">=18.17" },
+  "scripts": { "test": "node --test test/*.test.mjs" },
+  "keywords": ["runblob", "mcp", "nano-banana", "kling", "image-generation", "video-generation", "cli", "claude", "cursor", "codex"],
+  "homepage": "https://github.com/runblob/cli",
+  "repository": { "type": "git", "url": "git+https://github.com/runblob/cli.git" },
+  "license": "MIT",
+  "author": "runblob"
+}
