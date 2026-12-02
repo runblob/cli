@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="174" height="36" viewBox="0 0 174 36" role="img" aria-label="ALL COMMANDS">
+<style>.l{font:500 13px 'Inter','Segoe UI',Helvetica,Arial,sans-serif;fill:#C9C3E6;letter-spacing:2.2px}.r{font:800 13px 'Inter','Segoe UI',Helvetica,Arial,sans-serif;fill:#F5F3FF;letter-spacing:2.2px}</style>
+<clipPath id="c"><rect width="174" height="36" rx="6"/></clipPath>
+<g clip-path="url(#c)"><rect width="60" height="36" fill="#1E1B2E"/><text x="30.0" y="23" text-anchor="middle" class="l">ALL</text><rect x="60" width="114" height="36" fill="#7C3AED"/><text x="117.0" y="23" text-anchor="middle" class="r">COMMANDS</text></g>
+</svg>
