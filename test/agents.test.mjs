@@ -12,7 +12,7 @@ let HOME;
 
 function run(args, env = {}) {
   return execFileSync(process.execPath, [BIN, ...args], {
-    env: { ...process.env, RUNBLOB_TEST_HOME: HOME, RUNBLOB_TEST_PLATFORM: "darwin", RUNBLOB_API_KEY: "", ...env },
+    env: { ...process.env, RUNBLOB_TEST_HOME: HOME, RUNBLOB_TEST_PLATFORM: "darwin", RUNBLOB_API_KEY: "", XDG_CONFIG_HOME: "", ...env },
     encoding: "utf8",
   });
 }
