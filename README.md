@@ -22,6 +22,7 @@
 </p>
 
 <p align="center">
+  <a href="https://www.npmjs.com/package/runblob"><img src="https://img.shields.io/npm/v/runblob?style=flat-square&color=7C3AED&labelColor=1E1B2E&logo=npm&logoColor=white" alt="npm"></a>
   <img src="https://img.shields.io/badge/node-%E2%89%A518-7C3AED?style=flat-square&labelColor=1E1B2E&logo=nodedotjs&logoColor=white" alt="Node 18+">
   <img src="https://img.shields.io/badge/dependencies-0-7C3AED?style=flat-square&labelColor=1E1B2E" alt="Zero dependencies">
   <img src="https://img.shields.io/badge/license-MIT-7C3AED?style=flat-square&labelColor=1E1B2E" alt="MIT">
